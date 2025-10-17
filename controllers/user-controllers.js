@@ -10,7 +10,7 @@ var register = async(req,res)=>{
         // checkwthere the userName and email exists
         var userExists = await user.findOne({$or : [{userName},{email}]})
         if(userExists){
-            return res.status(400).json({message : "user exists"})
+            return res.status(200).json({message : "user Already exists"})
         }
         // generate a salt and hash the password
         var salt = await byCrpt.genSalt(10)
@@ -24,13 +24,11 @@ var register = async(req,res)=>{
         })
         // send the sucessfull response
         if(myUser){
-         return res.status(201).json({message : "created a new user"})
+         return res.status(200).json({message : "created a new user"})
 
         }else{
-            return res.status(400).json({message : "cannot create"})
+            return res.status(500).json({message : "user not created"})
         }
-
-
 
 
 
@@ -55,28 +53,17 @@ var login = async(req,res)=>{
 
     }
 
-    var gerenatedToeken = webToken.sign({
+    var generatedToKen = webToken.sign({
         userName : userThere._id,
         email : userThere.email,
         role : userThere.password
     },process.env.JSON_WEB_TOKEN,{expiresIn : "10m"})
 
-    res.status(200).json({message : "login sucessfull",token : gerenatedToeken})
-
-
-
-
-
-
-
-
-
-
-
-
+    res.status(200).json({message : "login sucessfull",token : generatedToKen})
 
 }
 
 module.exports = {
     register,login
 }
+
